@@ -1,0 +1,13 @@
+feature_name,feature_type,train_dtype,train_missing_count,train_missing_pct,train_unique_values,test_missing_count,test_missing_pct,description,preprocessing_recommendation
+PassengerId,Identifier,int64,0,0.0,891,0.0,0.0,Unique ID assigned to each passenger,"Drop (ID only, no predictive signal)"
+Survived,Target (Binary),int64,0,0.0,2,,,"Survival outcome: 0 = No, 1 = Yes",Target variable to predict
+Pclass,Categorical (Ordinal),int64,0,0.0,3,0.0,0.0,"Ticket class: 1 = 1st, 2 = 2nd, 3 = 3rd",Keep (strong socioeconomic predictor)
+Name,Text / High Cardinality,str,0,0.0,891,0.0,0.0,Full passenger name including title,"Extract Title, then drop raw Name"
+Sex,Categorical (Nominal),str,0,0.0,2,0.0,0.0,Passenger gender: male or female,Keep and encode (0/1 or One-Hot)
+Age,Numerical (Continuous),float64,177,19.87,88,86.0,20.57,Age in years (fractional for infants < 1),Keep; impute missing values; optional binning
+SibSp,Numerical (Discrete),int64,0,0.0,7,0.0,0.0,Number of siblings/spouses aboard,Keep; combine into FamilySize & IsAlone
+Parch,Numerical (Discrete),int64,0,0.0,7,0.0,0.0,Number of parents/children aboard,Keep; combine into FamilySize & IsAlone
+Ticket,Text / High Cardinality,str,0,0.0,681,0.0,0.0,Ticket number / prefix,Optional: extract TicketGroupSize or drop
+Fare,Numerical (Continuous),float64,0,0.0,248,1.0,0.24,Passenger ticket fare in British pounds,Keep; impute 1 test missing; consider log transform
+Cabin,Text / High Cardinality,str,687,77.1,147,327.0,78.23,Cabin number (77.1% missing in train),Extract Deck letter (with Unknown) or HasCabin
+Embarked,Categorical (Nominal),str,2,0.22,3,0.0,0.0,"Port of embarkation: C, Q, S",Keep; impute 2 missing in train with mode; One-Hot encode

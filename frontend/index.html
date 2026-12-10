@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Titanic Survival Prediction — ML Dashboard</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="/script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <button id="menu-toggle" class="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="mobile-brand">Titanic ML Studio</div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Dashboard Navigation">
+      <div class="brand">
+        <div class="brand-badge">ML</div>
+        <div>
+          <h1>Titanic AI</h1>
+          <p>Survival Analytics</p>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-section="overview">
+          <span class="nav-dot"></span> Overview
+        </button>
+        <button class="nav-item" data-section="models">
+          <span class="nav-dot"></span> Model Comparison
+        </button>
+        <button class="nav-item" data-section="workflow">
+          <span class="nav-dot"></span> ML Workflow
+        </button>
+        <button class="nav-item" data-section="features">
+          <span class="nav-dot"></span> Feature Engineering
+        </button>
+        <button class="nav-item" data-section="predict">
+          <span class="nav-dot"></span> Passenger Prediction
+        </button>
+        <button class="nav-item" data-section="submission">
+          <span class="nav-dot"></span> Kaggle Submission
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span class="pulse-dot"></span> Flask + Scikit-Learn Live
+        </div>
+        <p class="footer-note">Stratified 5-Fold CV · Random Forest</p>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- SECTION A: OVERVIEW -->
+      <section id="section-overview" class="dashboard-section active" aria-labelledby="title-overview">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Project Telemetry</span>
+            <h2 id="title-overview">Overview</h2>
+            <p class="subtitle">Real-time summary loaded from your training dataset, cross-validation report, and Kaggle predictions.</p>
+          </div>
+          <span class="badge badge-cyan">Kaggle Competition</span>
+        </div>
+
+        <div class="kpi-grid" id="overview-kpis">
+          <div class="kpi-card">
+            <span class="kpi-label">Training Records</span>
+            <strong class="kpi-value" id="stat-train-records">—</strong>
+            <span class="kpi-sub">Labeled passengers (train.csv)</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Testing Records</span>
+            <strong class="kpi-value" id="stat-test-records">—</strong>
+            <span class="kpi-sub">Unlabeled passengers (test.csv)</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Models Evaluated</span>
+            <strong class="kpi-value" id="stat-models-count">—</strong>
+            <span class="kpi-sub">Stratified 5-Fold CV</span>
+          </div>
+          <div class="kpi-card highlight-card">
+            <span class="kpi-label">Best Model</span>
+            <strong class="kpi-value" id="stat-best-model">—</strong>
+            <span class="kpi-sub">Selected by Mean CV Accuracy</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Mean CV Accuracy</span>
+            <strong class="kpi-value accent-cyan" id="stat-best-acc">—</strong>
+            <span class="kpi-sub">Cross-validation average</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Mean ROC-AUC</span>
+            <strong class="kpi-value accent-violet" id="stat-best-auc">—</strong>
+            <span class="kpi-sub">Ranking discrimination score</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Predicted Survivors</span>
+            <strong class="kpi-value accent-green" id="stat-pred-survived">—</strong>
+            <span class="kpi-sub">Test set Survived = 1</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Predicted Non-Survivors</span>
+            <strong class="kpi-value accent-rose" id="stat-pred-not-survived">—</strong>
+            <span class="kpi-sub">Test set Survived = 0</span>
+          </div>
+        </div>
+
+        <div class="card chart-card-wide">
+          <div class="card-header">
+            <h3>Test Set Prediction Breakdown (418 Passengers)</h3>
+            <span class="badge badge-blue">Live from submission.csv</span>
+          </div>
+          <div class="chart-wrapper-sm">
+            <canvas id="overviewSplitChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION B: MODEL COMPARISON -->
+      <section id="section-models" class="dashboard-section" aria-labelledby="title-models">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Cross-Validation Benchmarks</span>
+            <h2 id="title-models">Model Comparison</h2>
+            <p class="subtitle">All metrics are read dynamically from <code>outputs/reports/model_comparison.csv</code>.</p>
+          </div>
+          <span class="badge badge-violet">5-Fold Stratified CV</span>
+        </div>
+
+        <div class="charts-grid-3">
+          <div class="card">
+            <div class="card-header">
+              <h3>Mean Accuracy (%)</h3>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="accuracyChart"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Mean ROC-AUC</h3>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="rocAucChart"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Accuracy Std Dev (Lower = More Stable)</h3>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="stdChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Evaluation Metrics Table</h3>
+            <span class="badge badge-cyan" id="best-model-pill">Best: —</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table" id="models-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Mean Accuracy</th>
+                  <th>Accuracy Std</th>
+                  <th>Mean ROC-AUC</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION C: ML WORKFLOW -->
+      <section id="section-workflow" class="dashboard-section" aria-labelledby="title-workflow">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Beginner Guide</span>
+            <h2 id="title-workflow">Understand Machine Learning Workflow</h2>
+            <p class="subtitle">Click any stage below to see how raw passenger records become a Kaggle submission.</p>
+          </div>
+        </div>
+
+        <div class="workflow-layout">
+          <div class="workflow-steps" id="workflow-steps"></div>
+          <div class="card workflow-detail" id="workflow-detail">
+            <span class="badge badge-blue" id="wf-step-badge">Stage 1</span>
+            <h3 id="wf-title">Select a stage</h3>
+            <p id="wf-summary" class="wf-summary"></p>
+            <div class="wf-box">
+              <h4>Why This Matters</h4>
+              <p id="wf-detail"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION D: FEATURE ENGINEERING -->
+      <section id="section-features" class="dashboard-section" aria-labelledby="title-features">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Domain Signals</span>
+            <h2 id="title-features">Feature Engineering</h2>
+            <p class="subtitle">How raw columns are transformed into predictive signals inside <code>src/feature_engineering.py</code>.</p>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card feature-card">
+            <div class="feature-top">
+              <span class="badge badge-cyan">From Name</span>
+              <h3>Title</h3>
+            </div>
+            <p>Extracts honorifics from passenger names and groups rare titles into <code>Rare</code>.</p>
+            <div class="example-box">
+              <div><span class="muted">Raw:</span> <code>"Braund, Mr. Owen Harris"</code></div>
+              <div><span class="muted">Engineered:</span> <strong class="accent-cyan">Mr</strong></div>
+              <div><span class="muted">Raw:</span> <code>"Cumings, Mrs. John Bradley"</code> → <strong class="accent-cyan">Mrs</strong></div>
+            </div>
+            <p class="why-text"><strong>Why it helps:</strong> Captures gender, age group (<code>Master</code> = young boy), and social status at once.</p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-top">
+              <span class="badge badge-blue">SibSp + Parch + 1</span>
+              <h3>FamilySize</h3>
+            </div>
+            <p>Counts the passenger plus all siblings, spouses, parents, and children traveling together.</p>
+            <div class="example-box">
+              <div><span class="muted">SibSp = 1, Parch = 2:</span> <code>1 + 2 + 1</code> = <strong class="accent-blue">4</strong></div>
+              <div><span class="muted">SibSp = 0, Parch = 0:</span> <code>0 + 0 + 1</code> = <strong class="accent-blue">1</strong></div>
+            </div>
+            <p class="why-text"><strong>Why it helps:</strong> Small families (2–4) survived at higher rates (55%–72%) than solo travelers or large families (5+).</p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-top">
+              <span class="badge badge-violet">FamilySize == 1</span>
+              <h3>IsAlone</h3>
+            </div>
+            <p>Binary flag set to <code>1</code> if the passenger traveled alone, otherwise <code>0</code>.</p>
+            <div class="example-box">
+              <div><span class="muted">FamilySize = 1:</span> <strong class="accent-violet">1 (Alone)</strong> — 30.4% train survival</div>
+              <div><span class="muted">FamilySize = 3:</span> <strong class="accent-violet">0 (With Family)</strong> — 50.6% train survival</div>
+            </div>
+            <p class="why-text"><strong>Why it helps:</strong> Gives linear and tree models a clean split between solo passengers and family groups.</p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-top">
+              <span class="badge badge-green">From Cabin</span>
+              <h3>Deck</h3>
+            </div>
+            <p>Takes the first letter of <code>Cabin</code> (e.g., <code>C85</code> → <code>C</code>) or <code>Unknown</code> when missing.</p>
+            <div class="example-box">
+              <div><span class="muted">Cabin = "C85":</span> <strong class="accent-green">C</strong></div>
+              <div><span class="muted">Cabin = NaN:</span> <strong class="accent-green">Unknown</strong></div>
+            </div>
+            <p class="why-text"><strong>Why it helps:</strong> Deck indicates physical proximity to lifeboats and whether a cabin was recorded (1st/2nd class).</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION E: PASSENGER PREDICTION -->
+      <section id="section-predict" class="dashboard-section" aria-labelledby="title-predict">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Live Inference</span>
+            <h2 id="title-predict">Passenger Survival Prediction</h2>
+            <p class="subtitle">Submits inputs to Flask (<code>POST /api/predict</code>) and runs the saved Random Forest pipeline.</p>
+          </div>
+        </div>
+
+        <div class="predict-layout">
+          <form id="predict-form" class="card predict-form" novalidate>
+            <div class="preset-bar">
+              <span>Quick Presets:</span>
+              <button type="button" class="preset-btn" data-preset="first_female">1st Class Female</button>
+              <button type="button" class="preset-btn" data-preset="third_male">3rd Class Male</button>
+              <button type="button" class="preset-btn" data-preset="young_boy">Young Boy (Master)</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="input-pclass">Passenger Class</label>
+                <select id="input-pclass" name="pclass" required>
+                  <option value="1">1st Class (Upper)</option>
+                  <option value="2">2nd Class (Middle)</option>
+                  <option value="3" selected>3rd Class (Lower)</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="input-sex">Sex</label>
+                <select id="input-sex" name="sex" required>
+                  <option value="female">Female</option>
+                  <option value="male" selected>Male</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="input-age">Age (Years)</label>
+                <input id="input-age" name="age" type="number" min="0" max="120" step="0.5" value="28" required />
+              </div>
+
+              <div class="form-field">
+                <label for="input-fare">Fare (£)</label>
+                <input id="input-fare" name="fare" type="number" min="0" max="1000" step="0.01" value="14.45" required />
+              </div>
+
+              <div class="form-field">
+                <label for="input-sibsp">Siblings / Spouses Aboard (SibSp)</label>
+                <input id="input-sibsp" name="sibsp" type="number" min="0" max="15" step="1" value="0" required />
+              </div>
+
+              <div class="form-field">
+                <label for="input-parch">Parents / Children Aboard (Parch)</label>
+                <input id="input-parch" name="parch" type="number" min="0" max="15" step="1" value="0" required />
+              </div>
+
+              <div class="form-field">
+                <label for="input-embarked">Embarked Port</label>
+                <select id="input-embarked" name="embarked" required>
+                  <option value="S" selected>Southampton (S)</option>
+                  <option value="C">Cherbourg (C)</option>
+                  <option value="Q">Queenstown (Q)</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="input-title">Title</label>
+                <select id="input-title" name="title" required>
+                  <option value="Mr" selected>Mr</option>
+                  <option value="Mrs">Mrs</option>
+                  <option value="Miss">Miss</option>
+                  <option value="Master">Master</option>
+                  <option value="Rare">Rare</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="input-deck">Cabin Deck</label>
+                <select id="input-deck" name="deck" required>
+                  <option value="Unknown" selected>Unknown</option>
+                  <option value="A">Deck A</option>
+                  <option value="B">Deck B</option>
+                  <option value="C">Deck C</option>
+                  <option value="D">Deck D</option>
+                  <option value="E">Deck E</option>
+                  <option value="F">Deck F</option>
+                  <option value="G">Deck G</option>
+                  <option value="T">Deck T</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="predict-error" class="error-banner" role="alert" hidden></div>
+
+            <button type="submit" id="predict-submit" class="btn-primary">
+              Predict Survival
+            </button>
+          </form>
+
+          <div class="card predict-result" id="predict-result-card">
+            <span class="eyebrow">Model Output</span>
+            <div id="result-placeholder" class="result-placeholder">
+              Enter passenger details and click <strong>Predict Survival</strong> to run the trained Random Forest pipeline.
+            </div>
+            <div id="result-content" hidden>
+              <div id="result-badge" class="result-status">—</div>
+              <div class="prob-block">
+                <div class="prob-row">
+                  <span>Estimated Survival Probability</span>
+                  <strong id="result-prob">—</strong>
+                </div>
+                <div class="prob-track">
+                  <div id="result-prob-bar" class="prob-fill"></div>
+                </div>
+              </div>
+              <div class="engineered-summary">
+                <h4>Engineered Features Applied</h4>
+                <div id="result-engineered" class="eng-tags"></div>
+              </div>
+              <p id="result-disclaimer" class="disclaimer-box"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION F: KAGGLE SUBMISSION -->
+      <section id="section-submission" class="dashboard-section" aria-labelledby="title-submission">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Competition Export</span>
+            <h2 id="title-submission">Kaggle Submission</h2>
+            <p class="subtitle">Validated output from <code>outputs/submissions/submission.csv</code>.</p>
+          </div>
+          <a href="/api/submission/download" class="btn-primary" id="download-csv-btn">
+            Download submission.csv
+          </a>
+        </div>
+
+        <div class="kpi-grid kpi-grid-4">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Predictions</span>
+            <strong class="kpi-value" id="sub-total">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Predicted Survivors</span>
+            <strong class="kpi-value accent-green" id="sub-survived">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Predicted Non-Survivors</span>
+            <strong class="kpi-value accent-rose" id="sub-not-survived">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Schema Validation</span>
+            <strong class="kpi-value accent-cyan" id="sub-valid">—</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Submission Preview (First 20 Rows)</h3>
+            <span class="badge badge-blue">Columns: PassengerId, Survived</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table" id="submission-table">
+              <thead>
+                <tr>
+                  <th>PassengerId</th>
+                  <th>Survived</th>
+                  <th>Prediction Label</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
+

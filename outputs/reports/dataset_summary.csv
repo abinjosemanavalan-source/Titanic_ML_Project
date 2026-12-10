@@ -1,0 +1,4 @@
+dataset_file,format,file_size_bytes,rows,columns,duplicate_rows,total_missing_cells,columns_with_missing,column_names
+train.csv,CSV,61194,891,12,0,866,3,"PassengerId, Survived, Pclass, Name, Sex, Age, SibSp, Parch, Ticket, Fare, Cabin, Embarked"
+test.csv,CSV,28629,418,11,0,414,3,"PassengerId, Pclass, Name, Sex, Age, SibSp, Parch, Ticket, Fare, Cabin, Embarked"
+gender_submission.csv,CSV,3258,418,2,0,0,0,"PassengerId, Survived"
